@@ -1,0 +1,98 @@
+import bcrypt from 'bcryptjs';
+import { User } from '../models/User.js';
+import { AUTH_COOKIE_NAME, signAuthToken } from '../middleware/auth.js';
+
+function sanitizeUser(user) {
+  return {
+    id: user._id.toString(),
+    name: user.name,
+    username: user.username,
+    role: user.role,
+    badgeNumber: user.badgeNumber || '',
+    active: user.active,
+  };
+}
+
+export async function login(req, res, next) {
+  try {
+    const username = req.body.username.trim().toLowerCase();
+    const password = req.body.password;
+
+    const user = await User.findOne({ username }).select('+passwordHash');
+    if (!user || !user.active) {
+      return res.status(401).json({ message: 'Invalid username or password.' });
+    }
+
+    const passwordMatches = await user.comparePassword(password);
+    if (!passwordMatches) {
+      return res.status(401).json({ message: 'Invalid username or password.' });
+    }
+
+    const token = signAuthToken(user);
+
+    res.cookie(AUTH_COOKIE_NAME, token, {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: process.env.NODE_ENV === 'production',
+      maxAge: 12 * 60 * 60 * 1000,
+    });
+
+    res.json({
+      user: sanitizeUser(user),
+      token,
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function me(req, res) {
+  res.json({ user: sanitizeUser(req.user) });
+}
+
+export async function logout(req, res) {
+  res.clearCookie(AUTH_COOKIE_NAME, {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
+  });
+  res.json({ message: 'Logged out.' });
+}
+
+export async function listUsers(req, res, next) {
+  try {
+    const users = await User.find().sort({ role: 1, name: 1 }).lean();
+    res.json({ users: users.map(sanitizeUser) });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function createUser(req, res, next) {
+  try {
+    const { name, username, password, role = 'guard', badgeNumber = '' } = req.body || {};
+
+    if (!name?.trim() || !username?.trim() || !password || password.length < 6) {
+      return res.status(400).json({
+        message: 'Name, username, and a password of at least 6 characters are required.',
+      });
+    }
+
+    if (!['guard', 'admin'].includes(role)) {
+      return res.status(400).json({ message: 'Role must be guard or admin.' });
+    }
+
+    const passwordHash = await bcrypt.hash(password, 10);
+    const user = await User.create({
+      name: name.trim(),
+      username: username.trim().toLowerCase(),
+      passwordHash,
+      role,
+      badgeNumber: badgeNumber.trim(),
+    });
+
+    res.status(201).json({ user: sanitizeUser(user) });
+  } catch (err) {
+    next(err);
+  }
+}
