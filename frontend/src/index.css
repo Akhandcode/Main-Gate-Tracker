@@ -545,7 +545,7 @@ textarea {
 }
 
 .login-wrapper {
-  min-height: 100vh;
+  flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -596,4 +596,32 @@ textarea {
   color: var(--text-muted);
   border: 1px dashed var(--border-color);
   border-radius: 6px;
+}
+
+.app-footer {
+  background-color: #0f172a;
+  color: #ffffff;
+  border-top: 2px solid #1e293b;
+  margin-top: auto;
+}
+
+.app-footer-inner {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 0.9rem 1rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.app-footer-title {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.app-footer-sub {
+  font-size: 0.8rem;
+  color: #cbd5e1;
 }

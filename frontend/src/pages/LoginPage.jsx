@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { Footer } from '../components/Footer';
 
 export function LoginPage() {
   const { user, login } = useAuth();
@@ -37,8 +38,9 @@ export function LoginPage() {
   }
 
   return (
-    <div className="login-wrapper">
-      <div className="login-card">
+    <div className="app-shell">
+      <div className="login-wrapper">
+        <div className="login-card">
         <h1 className="page-title">Main Gate Tracker</h1>
         <p className="page-subtitle" style={{ marginBottom: '1.1rem' }}>
           Sign in with your guard or admin credentials
@@ -105,9 +107,15 @@ export function LoginPage() {
             >
               Fill Admin (admin)
             </button>
+            </div>
           </div>
+
+          <p className="muted-text" style={{ marginTop: '1rem', marginBottom: 0, textAlign: 'center' }}>
+            New guard? <Link to="/signup">Create Account</Link>
+          </p>
         </div>
       </div>
+      <Footer />
     </div>
   );
 }

@@ -98,6 +98,32 @@ describe('Main Gate Tracker API', () => {
     assert.equal(meRes.data.user.username, 'guard1');
   });
 
+  it('registers a new guard account via /api/auth/register and rejects duplicates', async () => {
+    const regRes = await request('/api/auth/register', {
+      method: 'POST',
+      body: {
+        name: 'New Guard',
+        username: 'guard2',
+        password: 'password123',
+        badgeNumber: 'GRD-202',
+        role: 'admin',
+      },
+    });
+    assert.equal(regRes.status, 201);
+    assert.equal(regRes.data.user.role, 'guard');
+    assert.equal(regRes.data.user.username, 'guard2');
+
+    const dupRes = await request('/api/auth/register', {
+      method: 'POST',
+      body: {
+        name: 'Duplicate Guard',
+        username: 'guard2',
+        password: 'password123',
+      },
+    });
+    assert.equal(dupRes.status, 409);
+  });
+
   it('prevents guard from creating passes while allowing admin to create and guard to lookup', async () => {
     const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
 

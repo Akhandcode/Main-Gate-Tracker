@@ -42,6 +42,15 @@ export function AuthProvider({ children }) {
     return data.user;
   }
 
+  async function register(payload) {
+    const data = await apiRequest('/auth/register', {
+      method: 'POST',
+      body: payload,
+    });
+    setUser(data.user);
+    return data.user;
+  }
+
   async function logout() {
     try {
       await apiRequest('/auth/logout', { method: 'POST' });
@@ -51,7 +60,7 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, register, logout }}>
       {children}
     </AuthContext.Provider>
   );

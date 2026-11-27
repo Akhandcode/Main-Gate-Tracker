@@ -10,7 +10,7 @@ export function Navbar() {
         <div className="brand">
           <div>
             <div className="brand-title">Main Gate Tracker</div>
-            <div className="brand-subtitle">Campus & Facility Security Log</div>
+            <div className="brand-subtitle">Campus & Facility Security Log | ABESEC Ghaziabad </div>
           </div>
         </div>
 

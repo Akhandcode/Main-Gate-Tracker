@@ -1,4 +1,4 @@
-# Main Gate Tracker
+ # Main Gate Tracker
 
 A full-stack MERN (MongoDB, Express, React + Vite, Node.js) application built for campus and facility security guards to log visitor/vehicle entries and exits quickly, track everyone currently inside, search daily logs, and verify pre-approved QR passes.
 
@@ -9,7 +9,6 @@ Main-gate-tracker/
 ├── .env.example
 ├── README.md
 ├── backend/
-│   ├── .env.example
 │   ├── package.json
 │   ├── seed.js
 │   ├── src/
@@ -99,6 +98,7 @@ Open `http://localhost:5173` in your browser. Vite proxies `/api/*` requests to 
 ## API Endpoints
 
 ### Auth
+- `POST /api/auth/register` — Register a new guard account and set `httpOnly` JWT cookie (`gate_token`)
 - `POST /api/auth/login` — Authenticate user and set `httpOnly` JWT cookie (`gate_token`)
 - `POST /api/auth/logout` — Clear session cookie
 - `GET /api/auth/me` — Return currently authenticated user

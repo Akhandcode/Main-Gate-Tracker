@@ -13,6 +13,50 @@ function sanitizeUser(user) {
   };
 }
 
+function sendAuthSession(res, user, statusCode = 200) {
+  const token = signAuthToken(user);
+
+  res.cookie(AUTH_COOKIE_NAME, token, {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
+    maxAge: 12 * 60 * 60 * 1000,
+  });
+
+  return res.status(statusCode).json({
+    user: sanitizeUser(user),
+    token,
+  });
+}
+
+export async function register(req, res, next) {
+  try {
+    const name = req.body.name.trim();
+    const username = req.body.username.trim().toLowerCase();
+    const password = req.body.password;
+    const badgeNumber = typeof req.body.badgeNumber === 'string' ? req.body.badgeNumber.trim() : '';
+
+    const existing = await User.exists({ username });
+    if (existing) {
+      return res.status(409).json({ message: 'Username is already taken.' });
+    }
+
+    const passwordHash = await bcrypt.hash(password, 10);
+    const user = await User.create({
+      name,
+      username,
+      passwordHash,
+      // Self-registration always assigns guard role; admins are provisioned separately.
+      role: 'guard',
+      badgeNumber,
+    });
+
+    return sendAuthSession(res, user, 201);
+  } catch (err) {
+    next(err);
+  }
+}
+
 export async function login(req, res, next) {
   try {
     const username = req.body.username.trim().toLowerCase();
@@ -28,19 +72,7 @@ export async function login(req, res, next) {
       return res.status(401).json({ message: 'Invalid username or password.' });
     }
 
-    const token = signAuthToken(user);
-
-    res.cookie(AUTH_COOKIE_NAME, token, {
-      httpOnly: true,
-      sameSite: 'lax',
-      secure: process.env.NODE_ENV === 'production',
-      maxAge: 12 * 60 * 60 * 1000,
-    });
-
-    res.json({
-      user: sanitizeUser(user),
-      token,
-    });
+    return sendAuthSession(res, user, 200);
   } catch (err) {
     next(err);
   }
