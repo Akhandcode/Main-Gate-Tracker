@@ -120,7 +120,7 @@ Open `http://localhost:5173` in your browser. Vite proxies `/api/*` requests to 
 ## Running Tests & Build Verification
 
 ```bash
-# Backend integration tests (requires local MongoDB running)
+# Backend API Integration tests (requires local MongoDB running)
 cd backend
 npm test
 
@@ -128,3 +128,16 @@ npm test
 cd frontend
 npm run build
 ```
+
+## Deploying Frontend & Backend Separately
+
+When deploying the `frontend/` (e.g., Vercel or Netlify) separately from the `backend/` (e.g., Render or Railway), Vite's local `/api` dev proxy is not used in production:
+
+1. **Backend environment variables**:
+   - `NODE_ENV=production`
+   - `MONGO_URI=<your MongoDB Atlas connection string>`
+   - `JWT_SECRET=<long random secret>`
+   - `CLIENT_ORIGIN=<your deployed frontend URL, e.g. https://main-gate-tracker.vercel.app>`
+2. **Frontend environment variable** (set before `npm run build`):
+   - `VITE_API_URL=<your deployed backend URL, e.g. https://main-gate-api.onrender.com>`
+

@@ -13,13 +13,20 @@ function sanitizeUser(user) {
   };
 }
 
+function getCookieOptions() {
+  const isProd = process.env.NODE_ENV === 'production';
+  return {
+    httpOnly: true,
+    sameSite: isProd ? 'none' : 'lax',
+    secure: isProd,
+  };
+}
+
 function sendAuthSession(res, user, statusCode = 200) {
   const token = signAuthToken(user);
 
   res.cookie(AUTH_COOKIE_NAME, token, {
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
+    ...getCookieOptions(),
     maxAge: 12 * 60 * 60 * 1000,
   });
 
@@ -83,11 +90,7 @@ export async function me(req, res) {
 }
 
 export async function logout(req, res) {
-  res.clearCookie(AUTH_COOKIE_NAME, {
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
-  });
+  res.clearCookie(AUTH_COOKIE_NAME, getCookieOptions());
   res.json({ message: 'Logged out.' });
 }
 

@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react';
-import { apiRequest } from '../api/client';
+import { apiRequest, clearStoredToken, setStoredToken } from '../api/client';
 
 const AuthContext = createContext(null);
 
@@ -14,9 +14,10 @@ export function AuthProvider({ children }) {
       try {
         const data = await apiRequest('/auth/me');
         if (!ignore) {
-          setUser(data.user);
+          setUser(data?.user || null);
         }
       } catch {
+        clearStoredToken();
         if (!ignore) {
           setUser(null);
         }
@@ -38,6 +39,10 @@ export function AuthProvider({ children }) {
       method: 'POST',
       body: { username, password },
     });
+    if (!data?.user) {
+      throw new Error('Invalid login response from server.');
+    }
+    setStoredToken(data.token);
     setUser(data.user);
     return data.user;
   }
@@ -47,6 +52,10 @@ export function AuthProvider({ children }) {
       method: 'POST',
       body: payload,
     });
+    if (!data?.user) {
+      throw new Error('Invalid registration response from server.');
+    }
+    setStoredToken(data.token);
     setUser(data.user);
     return data.user;
   }
@@ -54,7 +63,10 @@ export function AuthProvider({ children }) {
   async function logout() {
     try {
       await apiRequest('/auth/logout', { method: 'POST' });
+    } catch {
+      // Clear local session even if network call fails
     } finally {
+      clearStoredToken();
       setUser(null);
     }
   }
